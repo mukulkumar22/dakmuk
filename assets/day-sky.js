@@ -6,6 +6,8 @@
   const days = document.querySelectorAll('.flow-day[data-drift]');
   if (!days.length) return;
 
+  const DAWN = '#f3e6d0'; // where day one's sky ends and day two's begins, so there is no seam
+
   // Each sky is a list of [colour, where in px]. at(i, f) is a point f of the way down event i;
   // gap(i, f) is a point in the open stretch before event i; end(f) is the stretch after the last one.
   const skies = {
@@ -16,11 +18,12 @@
       ['#e6937a', gap(2, .18)], ['#d0757a', gap(2, .36)], ['#a65a7c', gap(2, .54)],     // sunset
       ['#744678', gap(2, .71)], ['#483364', gap(2, .86)], ['#2c2145', gap(2, 1)],       // dusk
       ['#221932', at(2, .35)], ['#221932', at(2, 1)],                                   // night
-      ['#35284f', end(.16)], ['#5f4672', end(.33)], ['#9a6a88', end(.49)],              // first light
-      ['#d2938c', end(.64)], ['#efbd9a', end(.78)], ['#f7dcb8', end(.9)]                // sunrise
+      ['#35284f', end(.08)], ['#5f4672', end(.19)], ['#9a6a88', end(.31)],              // first light
+      ['#d2938c', end(.44)], ['#f0b48c', end(.57)], ['#f8d3a0', end(.7)],               // sunrise, behind the skyline
+      ['#f3dcbb', end(.84)], [DAWN, end(1)]                                             // the river, running into day two
     ]; },
     two: function (at, gap, end) { return [
-      ['#eef0e8', 80],
+      [DAWN, 0], ['#eef0e8', 90],
       ['#d3e6ec', at(0, .2)], ['#d6e8ea', at(0, .6)], ['#eaeedd', at(0, 1)],            // 10 AM: clear blue morning
       ['#fbeebb', at(1, .25)], ['#fce39a', at(1, .6)], ['#fad681', at(1, 1)],           // afternoon: high, bright sun
       ['#f8c56c', at(2, .3)], ['#f4ac62', at(2, .7)], ['#ee9661', at(2, 1)],            // 5 PM: low golden sun
@@ -41,7 +44,8 @@
       const gap = function (i, f) { const a = at(i - 1, 1), b = beats[i].offsetTop + 70; return a + (b - a) * f; };
       const last = at(beats.length - 1, 1) + 20;
       const end = function (f) { return last + (h - last) * f; };
-      const stops = [['transparent', 0]].concat(skies[day.dataset.drift](at, gap, end), [['transparent', h]]);
+      const sky = skies[day.dataset.drift](at, gap, end);
+      const stops = day.dataset.drift === 'one' ? [['transparent', 0]].concat(sky) : sky.concat([['transparent', h]]);
       day.style.background = 'linear-gradient(180deg, ' + stops.map(function (s) { return s[0] + ' ' + Math.round(s[1]) + 'px'; }).join(', ') + ')';
     });
   }

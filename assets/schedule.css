@@ -9,7 +9,12 @@
 }
 /* Room for the sun to set before each evening's big event, and to rise after the Sangeet */
 .day-one .beat-night, .day-two .beat-dusk { margin-top: 110px; }
-.day-one { padding-bottom: 340px; }
+.day-one { padding-bottom: calc(110px + min(100vw, 480px) * .84); }
+/* The sunrise between the days (daybreak.js) lies over the end of day one's sky, down to where day two begins */
+.daybreak {
+  display: block; position: relative; z-index: 1; pointer-events: none;
+  width: 100%; height: calc(min(100vw, 480px) * .84); margin-top: calc(min(100vw, 480px) * -.84);
+}
 .day-two { padding-bottom: 280px; }
 /* The Tilak ends higher on its paper than the others; tuck the words up to match the Sangeet */
 .day-one .beat:nth-child(2) > .beat-art { margin-bottom: calc(6px - min(300px, 84%) * .12); }
