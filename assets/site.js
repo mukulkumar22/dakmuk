@@ -7,7 +7,7 @@ if (icsBtn) {
       'DTSTART;VALUE=DATE:20270220',
       'DTEND;VALUE=DATE:20270222',
       'SUMMARY:' + (document.documentElement.lang === 'hi' ? 'Mukul & Daksha' : 'Daksha & Mukul') + '\'s Wedding',
-      'DESCRIPTION:Sachdeva & Dixit families invite you to the wedding. Schedule at dakmuk.in',
+      'DESCRIPTION:Daksha & Mukul and their families invite you to their wedding. Schedule at dakmuk.in',
       'LOCATION:Amar Mahal\\, Orchha\\, Madhya Pradesh',
       'END:VEVENT', 'END:VCALENDAR'
     ].join('\r\n');
