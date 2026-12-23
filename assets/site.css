@@ -134,13 +134,13 @@ main {
   padding: 80px 20px 0;
   display: grid; align-content: start; gap: 10px;
 }
-/* Chhatris on the Betwa at sunset, fading into the dusk sky above and plaster below */
+/* Painted chhatris on the Betwa at sunset, the two of them in a boat, fading into the dusk sky above and plaster below */
 .hero::before {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0;
-  aspect-ratio: 1000 / 818;
-  background: url(/assets/img/hero-chhatris.jpg) center / cover;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 80%, transparent 100%);
+  aspect-ratio: 1092 / 895;
+  background: url(/assets/img/hero-painted.webp) center / cover;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 92%, transparent 100%);
   pointer-events: none;
 }
 .hero > * { position: relative; }
