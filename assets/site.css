@@ -427,8 +427,6 @@ html[lang="hi"] .beat-time { font-size: 14px; letter-spacing: 0.5px; }
 }
 .sched-hero {
   display: block; width: 100%; height: auto; margin: 8px 0 -30px;
-  -webkit-mask: radial-gradient(ellipse closest-side, #000 62%, transparent 100%);
-  mask: radial-gradient(ellipse closest-side, #000 62%, transparent 100%);
   mix-blend-mode: multiply;
 }
 
