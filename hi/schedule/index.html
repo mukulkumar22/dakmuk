@@ -19,7 +19,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261223" />
+  <link rel="stylesheet" href="/assets/schedule.css?v=20261223" />
+  <script>document.documentElement.classList.add('flow-js')</script>
 </head>
 <body>
 
@@ -37,62 +39,75 @@
       <p class="countdown" id="countdown"></p>
     </header>
 
-    <section class="day day-one" aria-labelledby="day1">
-      <svg class="arch" aria-hidden="true" preserveAspectRatio="none"><use href="/assets/icons.svg#cusp" width="100%" height="100%" /></svg>
-      <div class="day-body">
-        <p class="day-label">पहला दिन</p>
-        <h2 class="day-date" id="day1">शनिवार, 20 फ़रवरी</h2>
-        <article class="ev-card" style="--c1: #f2c230; --c2: #f3ead6">
-          <div class="ev-band" aria-hidden="true"></div>
-          <div class="ev-card-body">
-            <div class="ev-head"><h3 class="event-name">हल्दी</h3><p class="ev-time">दोपहर 1:30 बजे</p></div>
-            <p class="ev-theme"><span class="dots" aria-hidden="true"><span class="dot" style="--c: #f2c230"></span><span class="dot" style="--c: #f3ead6"></span></span> थीम रंग: पीला और ऑफ़-व्हाइट</p>
-            <p class="ev-note">परिवार व मित्र मुकुल और दक्षा को हल्दी लगाएँगे। ऐसे कपड़े पहनें जिन पर थोड़ी हल्दी लग जाए तो चिंता न हो।</p>
-          </div>
-        </article>
-        <article class="ev-card ev-plain">
-          <div class="ev-band" aria-hidden="true"></div>
-          <div class="ev-card-body">
-            <div class="ev-head"><h3 class="event-name">तिलक</h3><p class="ev-time">शाम 5:30 बजे</p></div>
-            <p class="ev-note">तिलक की रस्म, संगीत से पहले</p>
-          </div>
-        </article>
-        <article class="ev-card ev-glitter">
-          <div class="ev-band" aria-hidden="true"></div>
-          <div class="ev-card-body">
-            <div class="ev-head"><h3 class="event-name">संगीत</h3><p class="ev-time">शाम 7:00 बजे से</p></div>
-            <p class="ev-theme"><span class="dots" aria-hidden="true"><span class="dot" style="--c: #1a1524"></span><span class="dot dot-glitter"></span></span> थीम: गहरे रंग और चमक-दमक</p>
-            <p class="ev-note">गीत-संगीत और नृत्य की शाम</p>
-          </div>
-        </article>
-      </div>
+    <img class="sched-hero" src="/assets/img/sched-hero.jpg" alt="" width="960" height="634" />
+
+    <section class="flow-day day-one" data-drift="one" aria-labelledby="day1">
+      <p class="day-label">पहला दिन</p>
+      <h2 class="flow-date" id="day1">शनिवार, 20 फ़रवरी</h2>
+      <ol class="thread">
+        <li class="beat" data-sky="#f8e39b">
+          <canvas class="hanging" data-hang="marigold" aria-hidden="true"></canvas>
+          <img class="beat-art" src="/assets/img/ev-haldi.webp"
+            data-drops="0.51 0.58 0.1; 0.5 0.2 0.2; 0.5 0.82 0.24; 0.22 0.24 0.28; 0.8 0.26 0.32; 0.2 0.78 0.34; 0.84 0.72 0.37" alt="" width="720" height="720" loading="lazy" />
+          <p class="beat-time">दोपहर 1:30 बजे</p>
+          <h3 class="beat-name">हल्दी</h3>
+          <p class="beat-theme">गेंदा रंगरेज़</p>
+          <div class="ev-theme wear"><p class="wear-label">थीम रंग</p><p class="swatches" aria-hidden="true"><span class="swatch" style="--c: #f2c230"></span><span class="swatch light" style="--c: #f6efdf"></span></p><p class="wear-names">पीला और ऑफ़-व्हाइट</p></div>
+        </li>
+        <li class="beat" data-sky="#f3bf8c">
+          <img class="beat-art" src="/assets/img/ev-tilak.jpg" alt="" width="720" height="720" loading="lazy" />
+          <p class="beat-time">शाम 5:30 बजे</p>
+          <h3 class="beat-name">तिलक</h3>
+          <p class="beat-note">तिलक की रस्म, संगीत से पहले</p>
+        </li>
+        <li class="beat beat-night" data-sky="#221932">
+          <canvas class="hanging" data-hang="lights" aria-hidden="true"></canvas>
+          <img class="beat-art" src="/assets/img/ev-sangeet.jpg" alt="" width="720" height="720" loading="lazy" />
+          <p class="beat-time">शाम 7:00 बजे से</p>
+          <h3 class="beat-name">संगीत</h3>
+          <p class="beat-theme">सितारों तले एक रात</p>
+          <div class="ev-theme wear"><p class="wear-label">थीम</p><p class="swatches" aria-hidden="true"><span class="swatch velvet" style="--c: #1f1830"></span><span class="swatch sequin"></span></p><p class="wear-names">गहरे रंग और चमक-दमक</p></div>
+          <p class="beat-note">गीत-संगीत और नृत्य की शाम</p>
+        </li>
+      </ol>
     </section>
 
     <div class="frieze" role="img" aria-label="लक्ष्मी नारायण मंदिर, ओरछा का भित्ति चित्र"></div>
 
-    <section class="day day-two" aria-labelledby="day2">
-      <svg class="arch" aria-hidden="true" preserveAspectRatio="none"><use href="/assets/icons.svg#cusp" width="100%" height="100%" /></svg>
-      <div class="day-body">
-        <p class="day-label">दूसरा दिन · विवाह</p>
-        <h2 class="day-date" id="day2">रविवार, 21 फ़रवरी</h2>
-        <article class="ev-card ev-plain">
-          <div class="ev-band" aria-hidden="true"></div>
-          <div class="ev-card-body">
-            <ul class="event-list">
-              <li class="event"><span class="event-name">घड़ोली</span><span class="ev-time">सुबह 10:00 बजे</span></li>
-              <li class="event"><span class="event-name">घुड़चढ़ी</span><span class="ev-time">दोपहर को</span></li>
-              <li class="event"><span class="event-name">जयमाला</span><span class="ev-time">शाम 5:00 बजे</span></li>
-              <li class="event"><span class="event-name">फेरे</span><span class="ev-time">शाम 6:30 बजे</span></li>
-            </ul>
-          </div>
-        </article>
-      </div>
+    <section class="flow-day day-two" data-drift="two" aria-labelledby="day2">
+      <p class="day-label">दूसरा दिन · विवाह</p>
+      <h2 class="flow-date" id="day2">रविवार, 21 फ़रवरी</h2>
+      <ol class="thread">
+        <li class="beat" data-sky="#fbe5b4">
+          <img class="beat-art" src="/assets/img/ev-ghadoli.webp" alt="" width="720" height="720" loading="lazy" />
+          <p class="beat-time">सुबह 10:00 बजे</p>
+          <h3 class="beat-name">घड़ोली</h3>
+        </li>
+        <li class="beat" data-sky="#f7c66c">
+          <img class="beat-art" src="/assets/img/ev-ghudchari.webp" alt="" width="720" height="720" loading="lazy" />
+          <p class="beat-time">दोपहर को</p>
+          <h3 class="beat-name">घुड़चढ़ी</h3>
+        </li>
+        <li class="beat" data-sky="#ec8f6a">
+          <canvas class="hanging" data-hang="ivory" aria-hidden="true"></canvas>
+          <img class="beat-art" src="/assets/img/ev-jaimala.webp" alt="" width="720" height="720" loading="lazy" />
+          <p class="beat-time">शाम 5:00 बजे</p>
+          <h3 class="beat-name">जयमाला</h3>
+        </li>
+        <li class="beat beat-dusk" data-sky="#5b1f33">
+          <canvas class="hanging" data-hang="crystal" aria-hidden="true"></canvas>
+          <img class="beat-art" src="/assets/img/ev-pheras.webp" alt="" width="720" height="720" loading="lazy" />
+          <p class="beat-time">शाम 6:30 बजे</p>
+          <h3 class="beat-name">फेरे</h3>
+          <p class="beat-theme">यहीं से शुरू, हमेशा का साथ</p>
+        </li>
+      </ol>
     </section>
 
     <div class="actions">
       <a class="btn btn-wa" href="https://wa.me/?text=%E0%A4%A6%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%BE%20%E0%A4%8F%E0%A4%B5%E0%A4%82%20%E0%A4%AE%E0%A5%81%E0%A4%95%E0%A5%81%E0%A4%B2%20%E0%A4%95%E0%A5%87%20%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B9%20%E0%A4%95%E0%A4%BE%20%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%E0%A4%95%E0%A5%8D%E0%A4%B0%E0%A4%AE%20%E2%80%94%2020%20%E0%A4%8F%E0%A4%B5%E0%A4%82%2021%20%E0%A4%AB%E0%A4%BC%E0%A4%B0%E0%A4%B5%E0%A4%B0%E0%A5%80%202027%2C%20%E0%A4%93%E0%A4%B0%E0%A4%9B%E0%A4%BE%3A%20https%3A%2F%2Fdakmuk.in%2Fhi%2Fschedule%2F" target="_blank" rel="noopener">परिवार को WhatsApp पर भेजें</a>
       <a class="btn btn-fill" href="/hi/travel/">कैसे पहुँचें</a>
-      <a class="btn btn-line" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Mukul+%26+Daksha%27s+Wedding&amp;dates=20270220/20270222&amp;ctz=Asia/Kolkata&amp;details=Sachdeva+%26+Dixit+families+invite+you+to+the+wedding.+Schedule+at+dakmuk.in&amp;location=Amar+Mahal%2C+Orchha%2C+Madhya+Pradesh" target="_blank" rel="noopener">Google कैलेंडर में जोड़ें</a>
+      <a class="btn btn-line" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Mukul+%26+Daksha%27s+Wedding&amp;dates=20270220/20270222&amp;ctz=Asia/Kolkata&amp;details=Daksha+%26+Mukul+invite+you+to+their+wedding.+Schedule+at+dakmuk.in&amp;location=Amar+Mahal%2C+Orchha%2C+Madhya+Pradesh" target="_blank" rel="noopener">Google कैलेंडर में जोड़ें</a>
       <button class="text-link" id="ics-btn" type="button">iPhone कैलेंडर में जोड़ें</button>
     </div>
 
@@ -108,6 +123,9 @@
     <a class="tab" href="/hi/orchha/"><svg aria-hidden="true"><use href="/assets/icons.svg#i-chhatri" /></svg>ओरछा</a>
   </nav>
 
-  <script src="/assets/site.js"></script>
+  <script src="/assets/site.js?v=20261223"></script>
+  <script src="/assets/day-sky.js?v=20261223"></script>
+  <script src="/assets/wet-paint.js?v=20261223"></script>
+  <script src="/assets/hangings.js?v=20261223"></script>
 </body>
 </html>

@@ -45,6 +45,7 @@ a { color: inherit; }
 main {
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 24px);
   overflow-x: hidden;
+  overflow-x: clip; /* clips without becoming a scroll container, so scroll-linked animations follow the page */
 }
 
 /* ── Shared type ── */
@@ -244,6 +245,7 @@ main {
 .row p + p, .row ul + p { margin-top: 8px; }
 .trains { list-style: none; margin-top: 8px; display: grid; gap: 6px; font-family: var(--sans); font-size: 15px; line-height: 1.4; color: var(--ink-soft); }
 .trains b { color: var(--ink); font-weight: 600; }
+.tips { margin-top: 0; gap: 10px; }
 
 /* ── Orchha ── */
 .photo-hero {
@@ -346,3 +348,326 @@ html[lang="hi"] .prose { font-size: 18px; line-height: 1.8; }
 .page-head .kicker { line-height: 13px; }
 .page-head .place { line-height: 23px; }
 html[lang="hi"] .page-head .kicker { line-height: 17px; }
+
+/* ── Schedule as a flowing thread ──
+   No boxes: each day is a soft colour wash that fades into the page, and its events hang
+   one under another on a marigold garland that draws itself down as you scroll. */
+.flow-day { text-align: center; padding: 46px 22px 96px; }
+.flow-day.day-one { background: linear-gradient(180deg, transparent, var(--mustard-wash) 90px, var(--mustard-wash) calc(100% - 90px), transparent); }
+.flow-day.day-two { background: linear-gradient(180deg, transparent, var(--sindoor-wash) 90px, var(--sindoor-wash) calc(100% - 90px), transparent); }
+.flow-day .day-label { margin-top: 0; }
+.flow-date { font-family: var(--script); font-weight: 700; font-size: clamp(30px, 9.2vw, 40px); line-height: 1.1; color: var(--sindoor); margin-top: 4px; }
+.thread { list-style: none; }
+.beat { display: flex; flex-direction: column; align-items: center; }
+/* Breathing room between events: the sky changes colour across this gap */
+.beat::before { content: ''; display: block; height: 64px; }
+.bloom { width: 40px; height: 40px; margin: 2px 0 10px; }
+.beat-time { font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--peacock); }
+.beat-name { font-weight: 400; font-size: 32px; line-height: 1.15; margin-top: 2px; }
+.beat .ev-theme { margin-top: 6px; }
+.beat-note { font-style: italic; font-size: 16px; line-height: 1.5; color: var(--ink-soft); max-width: 30ch; margin-top: 6px; }
+/* Sangeet: the flower glints like the night it opens */
+.frieze.flow-gap, .flow-day + .frieze { margin: 0 18px; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); border-radius: 0; }
+
+/* Scroll reveal: the bead string drops, the flower opens, then the words arrive */
+@media (prefers-reduced-motion: no-preference) {
+  .flow-js .flow-date, .flow-js .beat > :not(.bloom) { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+  .flow-js .bloom { transform: scale(.2) rotate(-120deg); opacity: 0; transition: transform .7s cubic-bezier(.3,1.5,.5,1) .45s, opacity .3s ease .45s; }
+  .flow-js .beat > :not(.bloom) { transition-delay: .75s; }
+  .flow-js .seen.flow-date, .flow-js .seen > :not(.bloom) { opacity: 1; transform: none; }
+  .flow-js .seen .bloom { transform: none; opacity: 1; }
+}
+html[lang="hi"] .flow-date { font-size: 34px; }
+html[lang="hi"] .beat-time { font-size: 14px; letter-spacing: 0.5px; }
+
+/* Night events: light words on the dark sky, with stars (Sangeet) or firelight (Pheras) */
+.flow-day { position: relative; }
+.beat { position: relative; }
+.beat > * { position: relative; z-index: 1; }
+.beat-night .beat-name { color: var(--whitewash); }
+.beat-night .beat-time { color: #f6dc8c; }
+.beat-night .beat-note, .beat-night .ev-theme { color: rgba(251, 247, 238, 0.8); }
+.beat-night .dot { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
+.beat-night::after {
+  content: ''; position: absolute; z-index: 0; pointer-events: none;
+  top: 30px; bottom: -30px; left: -22px; right: -22px;
+  background:
+    radial-gradient(circle, #fff 0 0.8px, transparent 1.4px) 13px 9px / 61px 47px,
+    radial-gradient(circle, #f6dc8c 0 1px, transparent 1.6px) 37px 28px / 83px 71px,
+    radial-gradient(circle, #fff3c4 0 0.7px, transparent 1.2px) 5px 41px / 47px 59px;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 25%, #000 70%, transparent);
+  mask: linear-gradient(180deg, transparent, #000 25%, #000 70%, transparent);
+}
+.beat-fire::after {
+  background: radial-gradient(ellipse 46% 36% at 50% 34%, rgba(255, 150, 50, 0.42), rgba(228, 87, 46, 0.14) 55%, transparent 75%);
+  -webkit-mask: none; mask: none; top: -20px; bottom: -20px;
+}
+.beat-fire .bloom { filter: drop-shadow(0 0 10px rgba(255, 170, 60, 0.95)); }
+.beat-night:not(.beat-fire) .bloom { filter: drop-shadow(0 0 6px rgba(246, 220, 140, 0.9)); }
+@media (prefers-reduced-motion: no-preference) {
+  .beat-night:not(.beat-fire)::after { animation: twinkle 3.2s ease-in-out infinite alternate; }
+  .beat-fire::after { animation: firelight 1.8s ease-in-out infinite alternate; }
+}
+@keyframes twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes firelight { 0% { opacity: 0.75; transform: scale(1); } 40% { opacity: 1; transform: scale(1.04); } 70% { opacity: 0.85; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1.03); } }
+
+/* Painted vignettes on the schedule: each one hangs on the thread in place of its marigold and
+   dissolves at the edges into that hour's sky. On the light skies the white paper multiplies
+   away, so only the paint stays; on the night sky (Sangeet) the painting keeps its own indigo. */
+.beat-art {
+  display: block; width: min(300px, 84%); height: auto; aspect-ratio: 1; margin: 0 0 6px;
+  -webkit-mask: radial-gradient(closest-side, #000 70%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 70%, transparent 100%);
+  mix-blend-mode: multiply;
+}
+.beat-night .beat-art {
+  mix-blend-mode: normal;
+  -webkit-mask: radial-gradient(closest-side, #000 58%, transparent 90%);
+  mask: radial-gradient(closest-side, #000 58%, transparent 90%);
+}
+.sched-hero {
+  display: block; width: 100%; height: auto; margin: 8px 0 -30px;
+  -webkit-mask: radial-gradient(ellipse closest-side, #000 62%, transparent 100%);
+  mask: radial-gradient(ellipse closest-side, #000 62%, transparent 100%);
+  mix-blend-mode: multiply;
+}
+
+/* ── Scroll choreography (after kathleenalberto.com, luisaytan.com and the Tiypo sites) ──
+   Each painting blooms open like wet paint spreading over paper, drifting in from alternate sides;
+   then its time, name and note arrive one after another. Each day's date writes itself in. */
+@property --bloom { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+.beat-art {
+  -webkit-mask: radial-gradient(closest-side, #000 calc(var(--bloom) * 0.7), transparent var(--bloom));
+  mask: radial-gradient(closest-side, #000 calc(var(--bloom) * 0.7), transparent var(--bloom));
+}
+.beat-night .beat-art {
+  -webkit-mask: radial-gradient(closest-side, #000 calc(var(--bloom) * 0.58), transparent calc(var(--bloom) * 0.9));
+  mask: radial-gradient(closest-side, #000 calc(var(--bloom) * 0.58), transparent calc(var(--bloom) * 0.9));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-js .beat > .beat-art { opacity: 1; --bloom: 0%; transform: translateX(-22px) scale(.94); transition: --bloom 1.6s cubic-bezier(.25,.8,.3,1), transform 1.6s cubic-bezier(.25,.8,.3,1); transition-delay: 0s; }
+  .flow-js .beat:nth-child(even) > .beat-art { transform: translateX(22px) scale(.94); }
+  .flow-js .seen > .beat-art { --bloom: 100%; transform: none; }
+  .flow-js .beat > .beat-time { transition-delay: .55s; }
+  .flow-js .beat > .beat-name { transition-delay: .7s; }
+  .flow-js .beat > .ev-theme { transition-delay: .85s; }
+  .flow-js .beat > .beat-note { transition-delay: 1s; }
+  /* The date writes itself in, left to right */
+  .flow-js .flow-date { opacity: 1; transform: none; transition: none; } /* dates simply stand, no reveal */
+  /* Depth: paintings float a little slower than the words; the header softly zooms away */
+  @supports (animation-timeline: view()) {
+    .sched-hero { animation: hero-away linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+}
+@keyframes hero-away { to { scale: 1.12; opacity: .25; } }
+
+/* Petals that fall when the garlands are exchanged */
+.petal-fall { position: absolute; z-index: 3; top: 30px; width: 11px; height: 14px; border-radius: 60% 0 60% 0; pointer-events: none; opacity: 0; animation: petal-fall var(--t, 3s) cubic-bezier(.3,.4,.5,1) var(--d, 0s) forwards; }
+@keyframes petal-fall {
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), 300px) rotate(var(--rot, 300deg)); }
+}
+
+
+/* ── Scroll-linked choreography ──
+   Where the browser can tie animation to scroll position, every movement follows the reader's
+   thumb instead of playing once: paintings bloom in from alternating sides, settle while being
+   read, then dissolve upward as they leave; the words rise in and drift away; each date writes
+   itself in; the frieze unrolls between the days. Scrolling back plays it all in reverse.
+   Older browsers keep the one-time reveals above. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .flow-js .beat > .beat-art {
+      --from: -46px; --tilt: -4deg;
+      transition: none;
+      animation: art-in linear both, art-out linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% cover 42%, exit 15% exit 100%;
+    }
+    .flow-js .beat:nth-child(even) > .beat-art { --from: 46px; --tilt: 4deg; }
+    .flow-js .beat > :is(.beat-time, .beat-name, .ev-theme, .beat-note) {
+      transition: none;
+      animation: words-in linear both, words-out linear both;
+      animation-timeline: view(), view();
+      animation-range: entry 0% cover 30%, exit 0% exit 90%;
+    }
+    .flow-js .beat > .beat-name { animation-range: entry 10% cover 33%, exit 0% exit 90%; }
+    .flow-js .beat > .ev-theme { animation-range: entry 20% cover 36%, exit 0% exit 90%; }
+    .flow-js .beat > .beat-note { animation-range: entry 30% cover 40%, exit 0% exit 90%; }
+    .flow-js .flow-day .day-label { animation: words-in linear both; animation-timeline: view(); animation-range: entry 20% cover 35%; }
+    .flow-js .frieze { animation: unroll linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+  }
+}
+@keyframes art-in {
+  from { --bloom: 0%; opacity: .4; transform: translateX(var(--from)) translateY(40px) rotate(var(--tilt)) scale(.86); animation-timing-function: cubic-bezier(.2,.7,.3,1); }
+  to { --bloom: 100%; opacity: 1; transform: none; }
+}
+@keyframes art-out {
+  from { opacity: 1; translate: 0 0; scale: 1; filter: none; animation-timing-function: cubic-bezier(.5,0,.8,.6); }
+  to { opacity: 0; translate: 0 -60px; scale: 1.06; filter: blur(3px) saturate(.6); }
+}
+@keyframes words-in {
+  from { opacity: 0; transform: translateY(28px); animation-timing-function: cubic-bezier(.2,.7,.3,1); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes words-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 -36px; }
+}
+@keyframes unroll {
+  from { clip-path: inset(0 50% 0 50%); opacity: .3; animation-timing-function: cubic-bezier(.3,.6,.3,1); }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+
+/* The Sangeet night fills with stars and rising lanterns as it is scrolled through */
+.beat > .night-sky {
+  position: absolute; z-index: 0; pointer-events: none; overflow: hidden;
+  top: 30px; bottom: -30px; left: -22px; right: -22px;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 18%, #000 78%, transparent);
+  mask: linear-gradient(180deg, transparent, #000 18%, #000 78%, transparent);
+}
+.beat-night::after { opacity: calc(.25 + var(--night, 1) * .75); }
+.nstar {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff8df;
+  box-shadow: 0 0 4px 1px rgba(255, 240, 190, .8);
+  opacity: 0; transform: scale(0); transition: opacity .6s ease, transform .6s cubic-bezier(.3, 1.8, .5, 1);
+}
+.nstar.big { width: 3px; height: 3px; box-shadow: 0 0 7px 2px rgba(246, 220, 140, .85); }
+.nstar.on { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .nstar.on { animation: twinkle 2.6s ease-in-out infinite alternate; }
+}
+.lantern {
+  position: absolute; top: 0; width: 16px; height: 21px; margin-left: -8px; opacity: 0;
+  border-radius: 45% 45% 38% 38% / 40% 40% 55% 55%;
+  background: radial-gradient(ellipse at 50% 62%, #fff2c2 0 18%, #ffc560 42%, #f08a36 78%, #c9562a);
+  box-shadow: 0 0 14px 5px rgba(255, 170, 70, .45), 0 0 34px 12px rgba(255, 140, 50, .18);
+  will-change: transform, opacity;
+}
+.lantern::before { content: ''; position: absolute; left: 3px; right: 3px; top: 3px; height: 1px; background: rgba(140, 60, 20, .35); }
+
+/* Each event's own drifting world */
+.beat > .ambient {
+  position: absolute; z-index: 0; pointer-events: none; overflow: hidden;
+  top: 0; bottom: -40px; left: -22px; right: -22px;
+  -webkit-mask: linear-gradient(180deg, transparent, #000 12%, #000 82%, transparent);
+  mask: linear-gradient(180deg, transparent, #000 12%, #000 82%, transparent);
+}
+.amb { position: absolute; top: 0; opacity: 0; will-change: transform, opacity; }
+.amb-petal { width: 10px; height: 13px; margin-left: -5px; border-radius: 60% 0 60% 0; }
+.amb-dust { width: 4px; height: 4px; border-radius: 50%; opacity: .7; filter: blur(.4px); }
+.amb-mote, .amb-ember { width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 7px 2px currentColor; }
+.amb-ember { width: 4px; height: 4px; }
+.amb-jasmine { width: 11px; height: 11px; margin-left: -5px; border-radius: 50%;
+  background: radial-gradient(circle, #f2c230 0 16%, transparent 20%), conic-gradient(from 0deg, #fffaf0 0 15%, transparent 15% 20%, #fffaf0 20% 35%, transparent 35% 40%, #fffaf0 40% 55%, transparent 55% 60%, #fffaf0 60% 75%, transparent 75% 80%, #fffaf0 80% 95%, transparent 95%) !important;
+  box-shadow: 0 1px 2px rgba(74, 52, 38, .2); }
+.amb-leaf { width: 7px; height: 14px; border-radius: 0 100% 0 100%; }
+.amb-confetti { width: 5px; height: 9px; border-radius: 1px; }
+
+/* Outfit colours as little fabric swatches, cut with pinking shears */
+.beat > .wear { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0 4px; font-family: var(--sans); }
+.wear-label { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--palash-deep); }
+.swatches { display: flex; padding: 4px 0 2px; }
+.swatch {
+  position: relative; width: 50px; height: 50px; background-color: var(--c);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(74,52,38,.07) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 60%);
+  clip-path: polygon(0.0% 0.0%,5.6% 4.0%,11.1% 0.0%,16.7% 4.0%,22.2% 0.0%,27.8% 4.0%,33.3% 0.0%,38.9% 4.0%,44.4% 0.0%,50.0% 4.0%,55.6% 0.0%,61.1% 4.0%,66.7% 0.0%,72.2% 4.0%,77.8% 0.0%,83.3% 4.0%,88.9% 0.0%,94.4% 4.0%,100.0% 0.0%,96.0% 5.6%,100.0% 11.1%,96.0% 16.7%,100.0% 22.2%,96.0% 27.8%,100.0% 33.3%,96.0% 38.9%,100.0% 44.4%,96.0% 50.0%,100.0% 55.6%,96.0% 61.1%,100.0% 66.7%,96.0% 72.2%,100.0% 77.8%,96.0% 83.3%,100.0% 88.9%,96.0% 94.4%,100.0% 100.0%,94.4% 96.0%,88.9% 100.0%,83.3% 96.0%,77.8% 100.0%,72.2% 96.0%,66.7% 100.0%,61.1% 96.0%,55.6% 100.0%,50.0% 96.0%,44.4% 100.0%,38.9% 96.0%,33.3% 100.0%,27.8% 96.0%,22.2% 100.0%,16.7% 96.0%,11.1% 100.0%,5.6% 96.0%,0.0% 100.0%,4.0% 94.4%,0.0% 88.9%,4.0% 83.3%,0.0% 77.8%,4.0% 72.2%,0.0% 66.7%,4.0% 61.1%,0.0% 55.6%,4.0% 50.0%,0.0% 44.4%,4.0% 38.9%,0.0% 33.3%,4.0% 27.8%,0.0% 22.2%,4.0% 16.7%,0.0% 11.1%,4.0% 5.6%);
+  filter: drop-shadow(0 3px 3px rgba(74, 52, 38, .22));
+  transform: rotate(-7deg);
+}
+.swatch + .swatch { margin-left: -12px; transform: rotate(6deg) translateY(4px); }
+.swatch.light { box-shadow: inset 0 0 0 30px rgba(0,0,0,.0); background-image:
+    repeating-linear-gradient(0deg, rgba(74,52,38,.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(74,52,38,.06) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 50% 50%, transparent 30%, rgba(74,52,38,.07)); }
+.swatch.velvet { background-image: radial-gradient(ellipse at 30% 20%, rgba(150,120,200,.35), transparent 55%), radial-gradient(ellipse at 75% 85%, rgba(255,255,255,.08), transparent 50%); }
+.swatch.sequin {
+  background-color: #c9973a;
+  background-image:
+    radial-gradient(circle, rgba(255,250,225,.95) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle, rgba(140,95,30,.5) 0 1.3px, transparent 1.8px),
+    linear-gradient(135deg, #f8e7a8, #c9973a 35%, #fff6d2 55%, #b8862f);
+  background-size: 6px 6px, 6px 6px, 100% 100%;
+  background-position: 0 0, 3px 3px, 0 0;
+}
+.swatch.sequin::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 48%, transparent 62%); background-size: 260% 100%; background-position: 120% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .swatch.sequin::after { animation: sheen 3.4s ease-in-out infinite; }
+}
+@keyframes sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
+.wear-names { font-family: var(--script); font-size: 22px; line-height: 1.1; color: var(--ink); }
+.beat-night .wear-label { color: #f6dc8c; }
+.beat-night .wear-names { color: var(--whitewash); }
+.beat-night .swatch { filter: drop-shadow(0 0 1px rgba(246,236,210,.7)) drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
+html[lang="hi"] .wear-label { letter-spacing: .04em; font-size: 13px; }
+html[lang="hi"] .wear-names { font-family: var(--serif); font-size: 18px; }
+.swatch { width: 60px; height: 60px; }
+.swatch + .swatch { margin-left: -14px; }
+.beat-night .swatch.velvet {
+  background-color: #2a2140;
+  background-image:
+    linear-gradient(140deg, rgba(190,160,240,.45) 0%, transparent 38%, transparent 62%, rgba(190,160,240,.25) 100%),
+    radial-gradient(ellipse at 35% 30%, rgba(210,185,255,.35), transparent 60%);
+  filter: drop-shadow(0 0 1.5px rgba(246,236,210,.9)) drop-shadow(0 3px 5px rgba(0,0,0,.5));
+}
+
+/* Day two runs from a warm morning through marigold noon and a coral sunset into a deep sindoor
+   dusk for the Pheras, where the sacred fire glows behind the painting; then a long fade home. */
+.day-two { padding-bottom: 190px; }
+.beat-dusk .beat-name { color: var(--whitewash); }
+.beat-dusk .beat-time { color: #f6dc8c; }
+.beat-dusk .beat-note { color: rgba(251, 247, 238, 0.82); }
+.beat-dusk .beat-art {
+  mix-blend-mode: normal;
+  -webkit-mask: radial-gradient(closest-side, #000 calc(var(--bloom) * 0.58), transparent calc(var(--bloom) * 0.92));
+  mask: radial-gradient(closest-side, #000 calc(var(--bloom) * 0.58), transparent calc(var(--bloom) * 0.92));
+}
+.beat-dusk::after {
+  content: ''; position: absolute; z-index: 0; pointer-events: none;
+  left: -22px; right: -22px; top: 20px; height: 440px;
+  background: radial-gradient(ellipse 52% 42% at 50% 46%, rgba(255, 160, 70, 0.42), rgba(228, 87, 46, 0.16) 55%, transparent 75%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .beat-dusk::after { animation: fire-breathe 3.6s ease-in-out infinite alternate; }
+}
+@keyframes fire-breathe { from { opacity: .75; transform: scale(.97); } to { opacity: 1; transform: scale(1.03); } }
+.day-two .beat-time { color: #2f6f68; }
+.day-two .beat-dusk .beat-time { color: #f6dc8c; }
+
+/* ── Invite entrance ──
+   Painted haveli doors, shut on arrival, that swing open as the guest scrolls and walks through the
+   arch into the invite. Only when <html> has .doors (first visit); otherwise the invite is plain. */
+.gate, .gate-cue { display: none; }
+.doors .entrance::after { content: ''; display: block; height: 170vh; height: 170svh; } /* the scroll that opens the doors */
+/* On short phones the invite is taller than the screen, so the stage grows with it */
+.doors .stage { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; overflow: hidden; background: linear-gradient(#5c2a1d 45%, var(--plaster) 45%); }
+.doors .inside { transform-origin: 50% 62vh; min-height: 100vh; min-height: 100svh; background: var(--plaster); will-change: transform; }
+.doors .gate {
+  --h: max(100vh, min(100vw, 480px) * 2);
+  display: block; position: absolute; left: 50%; top: calc(var(--vh) - var(--h)); --vh: 100vh; height: var(--h); width: calc(var(--h) / 2); margin-left: calc(var(--h) / -4);
+  transform-origin: 50% 58%; pointer-events: none; will-change: transform;
+}
+@supports (height: 100svh) { .doors .gate { --vh: 100svh; --h: max(100svh, min(100vw, 480px) * 2); } }
+.gate-wall { position: absolute; inset: 0; background: url(/assets/img/gate-wall.svg) center / 100% 100%; }
+.gate-doors { position: absolute; left: 17.5%; top: 22%; width: 65%; height: 66%; perspective: 900px; perspective-origin: 50% 55%; }
+.gate-door { position: absolute; top: 0; width: 50.2%; height: 100%; will-change: transform; }
+.gate-door::before { content: ''; position: absolute; inset: 0; background: #17565b url(/assets/img/gate-door.svg) center / 100% 100%; }
+.gate-door::after { content: ''; position: absolute; inset: 0; background: #2a0f0a; opacity: var(--shade, 0); }
+.gate-l { left: 0; transform-origin: 0 50%; }
+.gate-r { right: 0; transform-origin: 100% 50%; }
+.gate-r::before { transform: scaleX(-1); }
+/* Until the painting has loaded, a plain sandstone wall keeps the invite from flashing past */
+.doors:not(.gate-ready) .stage::after { content: ''; position: absolute; inset: 0; background: #e9c79c; }
+.doors .gate-cue { display: block; position: absolute; left: 0; right: 0; top: calc(100vh - env(safe-area-inset-bottom, 0px) - 84px); top: calc(100svh - env(safe-area-inset-bottom, 0px) - 84px); text-align: center; pointer-events: none; }
+.gate-cue span { display: inline-block; padding: 7px 20px 9px; border-radius: 99px; background: rgba(251, 247, 238, .93); color: var(--sindoor); font-family: var(--script); font-weight: 700; font-size: 23px; box-shadow: 0 3px 14px rgba(74, 30, 15, .28); }
+.gate-cue svg { display: block; margin: 1px auto 0; animation: gate-nod 1.6s ease-in-out infinite; }
+@keyframes gate-nod { 50% { transform: translateY(3px); } }
+.doors .rise { animation: none; opacity: 1; transform: none; } /* already in place behind the doors */
+
+/* The menu waits below the screen until the guest has walked through (keyboard focus still brings it up) */
+.doors .tabbar { transition: translate .5s cubic-bezier(.2, .8, .3, 1); }
+.doors:not(.gate-through) .tabbar:not(:focus-within) { translate: 0 110%; }

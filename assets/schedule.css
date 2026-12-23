@@ -1,0 +1,61 @@
+/* Schedule page only, on top of site.css: the drifting sky, paintings that melt into it, and the hanging decor */
+.beat-art[hidden] { display: none; }
+/* The paint does the arriving, so the painting itself stays still; it still drifts off as it leaves */
+@media (prefers-reduced-motion: no-preference) {
+  .flow-js .beat > .wet-paint { --bloom: 100%; opacity: 1; transform: none; transition: none; }
+  @supports (animation-timeline: view()) {
+    .flow-js .beat > .wet-paint { animation: art-out linear both; animation-timeline: view(); animation-range: exit 15% exit 100%; }
+  }
+}
+/* Room for the sun to set before each evening's big event, and to rise after the Sangeet */
+.day-one .beat-night, .day-two .beat-dusk { margin-top: 110px; }
+.day-one { padding-bottom: 340px; }
+.day-two { padding-bottom: 280px; }
+/* The Tilak ends higher on its paper than the others; tuck the words up to match the Sangeet */
+.day-one .beat:nth-child(2) > .beat-art { margin-bottom: calc(6px - min(300px, 84%) * .12); }
+/* Day two's scenes have see-through paper and their own loose painted edges, so they need no circle.
+   They still bloom open from the middle. */
+.day-two .beat > .beat-art {
+  mix-blend-mode: normal; width: min(340px, 96%);
+  -webkit-mask: radial-gradient(farthest-corner, #000 var(--bloom), transparent calc(var(--bloom) * 1.35));
+  mask: radial-gradient(farthest-corner, #000 var(--bloom), transparent calc(var(--bloom) * 1.35));
+}
+/* The Haldi tree fills its paper and has its own loose edges, so no circle; only the very rim fades */
+.day-one .beat:first-child > .beat-art {
+  width: min(340px, 96%); margin-bottom: -8px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent), linear-gradient(transparent, #000 6% 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent) intersect, linear-gradient(transparent, #000 6% 94%, transparent);
+}
+/* The Tilak's paper is blank at the top too */
+.day-one .beat:nth-child(2) > .beat-art { margin-top: calc(min(300px, 84%) * -.14); }
+/* The Tilak's sky is deeper now, so its small words are too */
+.day-one .beat:nth-child(2) .beat-time { color: #17555a; }
+.day-one .beat:nth-child(2) .beat-note { color: var(--ink); }
+.day-two .beat:nth-child(2) .beat-time { color: #17504c; }
+.day-two .beat:nth-child(3) .beat-time { color: #0f413e; }
+.day-one .beat:nth-child(1) .wear-label { color: #a5371a; }
+/* The décor hanging over each event (hangings.js), and the name the couple gave it */
+.beat > canvas.hanging {
+  position: absolute !important; z-index: 2 !important; pointer-events: none;
+  left: -22px; top: -16px; width: calc(100% + 44px); height: 306px;
+  opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important;
+}
+.beat > canvas.hanging[data-hang="lights"] { top: -84px; height: 190px; }
+.beat > canvas.hanging[data-hang="crystal"] { top: -36px; }
+.day-one .beat:first-child { margin-top: 26px; }
+.day-two .beat:nth-child(3) { margin-top: 44px; }
+.beat-theme { font-family: var(--script); font-size: 23px; line-height: 1.2; margin-top: 2px; color: var(--palash-deep); }
+.beat-night .beat-theme, .beat-dusk .beat-theme { color: #f6dc8c; }
+/* It arrives and leaves with the event's name */
+.flow-js .beat > .beat-theme { transition-delay: .78s; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .flow-js .beat > .beat-theme {
+      opacity: 1; transform: none; transition: none;
+      animation: words-in linear both, words-out linear both; animation-timeline: view(), view();
+      animation-range: entry 10% cover 33%, exit 0% exit 90%;
+    }
+  }
+}
+html[lang="hi"] .beat-theme { font-family: var(--serif); font-size: 19px; line-height: 1.5; }
