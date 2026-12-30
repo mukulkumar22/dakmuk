@@ -58,6 +58,7 @@
     .ph-tile[data-state="wait"] .ph-mark, .ph-tile[data-state="failed"] .ph-mark { display: grid; background: var(--sindoor); }
     .ph-opt { font-style: normal; font-weight: 500; letter-spacing: 0.5px; text-transform: none; opacity: 0.8; }
     .ph-sendbar { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 5; margin: 14px 18px 0; padding: 12px; border-radius: 14px; background: rgba(251, 247, 238, 0.94); box-shadow: 0 6px 24px rgba(74, 52, 38, 0.18); display: grid; gap: 8px; text-align: center; }
+    .ph-many { font: 500 13px/1.45 var(--sans); color: var(--sindoor); }
     .ph-send { width: 100%; font-size: 17px; padding: 15px; border: 0; cursor: pointer; }
     .ph-tile[data-state="ready"]::after { --veil: 0; }
     .ph-tile[data-state="ready"] .ph-bar { display: none; }
@@ -73,7 +74,7 @@
       <p class="kicker">Daksha &amp; Mukul</p>
       <h1 class="script-title">Share your photos</h1>
     </header>
-    <p class="ph-intro">You saw moments we didn't. Send us the photos and videos you took, and we'll keep them with ours.</p>
+    <p class="ph-intro">You saw moments we didn't. Send us your favourite photos and videos, and we'll keep them with ours.</p>
 
     <p class="ph-test" id="test-flag" hidden>Test mode: uploads go to a test folder</p>
 
@@ -96,11 +97,12 @@
         <span id="pick-label">Choose photos &amp; videos</span>
         <input id="files" type="file" accept="image/*,video/*" multiple />
       </label>
-      <p class="ph-hint">Pick as many as you like. You'll see them below before anything is sent.</p>
+      <p class="ph-hint">Your best 20 or so is perfect. You'll see them below before anything is sent.</p>
     </section>
 
     <p class="ph-status" id="status" role="status" aria-live="polite"></p>
     <div class="ph-sendbar" id="sendbar" hidden>
+      <p class="ph-many" id="many" hidden></p>
       <button class="btn btn-fill ph-send" id="send" type="button">Send</button>
       <p class="ph-hint">Once you tap Send, they keep going even if the signal drops. You can lock your phone.</p>
     </div>
@@ -278,6 +280,10 @@
     $('sendbar').hidden = !ready.length;
     $('send').textContent = ready.length === 1 ? 'Send 1 photo' : `Send ${ready.length} photos`;
     if (ready.some((i) => i.type.startsWith('video/'))) $('send').textContent = `Send ${ready.length}`;
+    // A gentle nudge past 20 (counting what this phone already sent); never a block
+    const total = items.size;
+    $('many').hidden = !(ready.length && total > SOFT_LIMIT);
+    $('many').textContent = `That's ${total} in all. Could you keep just your favourites? Tap × to drop a few, or send them all if you can't choose!`;
     $('pick-label').textContent = items.size ? 'Add more' : 'Choose photos & videos';
     const all = [...items.values()].filter((i) => i.state !== 'ready');
     const left = all.filter((i) => i.state !== 'done' && i.state !== 'failed').length;
@@ -333,6 +339,7 @@
 
   // ── Uploading: two at a time, retried with growing pauses, paused while offline ──
   const MAX_SIMULT = 2;
+  const SOFT_LIMIT = 20;
   let active = 0;
   function pump() {
     if (!navigator.onLine) return render();
