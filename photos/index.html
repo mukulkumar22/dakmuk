@@ -56,6 +56,13 @@
     .ph-mark { position: absolute; right: 5px; top: 5px; z-index: 1; width: 22px; height: 22px; border-radius: 50%; display: none; place-items: center; font: 700 12px var(--sans); color: #fff; }
     .ph-tile[data-state="done"] .ph-mark { display: grid; background: var(--peacock); }
     .ph-tile[data-state="wait"] .ph-mark, .ph-tile[data-state="failed"] .ph-mark { display: grid; background: var(--sindoor); }
+    .ph-opt { font-style: normal; font-weight: 500; letter-spacing: 0.5px; text-transform: none; opacity: 0.8; }
+    .ph-sendbar { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 5; margin: 14px 18px 0; padding: 12px; border-radius: 14px; background: rgba(251, 247, 238, 0.94); box-shadow: 0 6px 24px rgba(74, 52, 38, 0.18); display: grid; gap: 8px; text-align: center; }
+    .ph-send { width: 100%; font-size: 17px; padding: 15px; border: 0; cursor: pointer; }
+    .ph-tile[data-state="ready"]::after { --veil: 0; }
+    .ph-tile[data-state="ready"] .ph-bar { display: none; }
+    .ph-x { position: absolute; right: 4px; top: 4px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(36, 24, 18, 0.72); color: #fff; font: 600 15px/1 var(--sans); cursor: pointer; display: none; place-items: center; }
+    .ph-tile[data-state="ready"] .ph-x { display: grid; }
     .ph-thanks { margin: 30px 24px 0; text-align: center; font-family: var(--script); font-size: 26px; color: var(--sindoor); }
   </style>
 </head>
@@ -76,23 +83,27 @@
 
     <section class="ph-card" id="form" hidden>
       <label class="ph-field">
-        <span class="ph-label">Your name</span>
+        <span class="ph-label">Your name <i class="ph-opt">(optional)</i></span>
         <input id="name" type="text" autocomplete="name" maxlength="40" placeholder="So we know whom to thank" />
       </label>
       <label class="ph-field">
-        <span class="ph-label">Which event?</span>
+        <span class="ph-label">Which event? <i class="ph-opt">(optional)</i></span>
         <select id="event">
           <option value="auto">Sort by when they were taken</option>
         </select>
       </label>
       <label class="btn btn-fill ph-pick">
-        Choose photos &amp; videos
+        <span id="pick-label">Choose photos &amp; videos</span>
         <input id="files" type="file" accept="image/*,video/*" multiple />
       </label>
-      <p class="ph-hint">Pick as many as you like. They keep sending even if the signal drops: you can lock your phone or come back to this page later.</p>
+      <p class="ph-hint">Pick as many as you like. You'll see them below before anything is sent.</p>
     </section>
 
     <p class="ph-status" id="status" role="status" aria-live="polite"></p>
+    <div class="ph-sendbar" id="sendbar" hidden>
+      <button class="btn btn-fill ph-send" id="send" type="button">Send</button>
+      <p class="ph-hint">Once you tap Send, they keep going even if the signal drops. You can lock your phone.</p>
+    </div>
     <div class="ph-groups" id="groups"></div>
     <p class="ph-thanks" id="thanks" hidden>Thank you!</p>
 
@@ -247,7 +258,8 @@
         tile.id = 't-' + it.id;
         tile.innerHTML = (it.thumb ? `<img src="${it.thumb}" alt="" />`
           : `<span class="ph-vid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>`)
-          + '<span class="ph-bar"><i></i></span><span class="ph-mark"></span>';
+          + '<span class="ph-bar"><i></i></span><span class="ph-mark"></span><button class="ph-x" type="button" aria-label="Remove">×</button>';
+        tile.querySelector('.ph-x').onclick = () => { items.delete(it.id); tile.remove(); render(); };
         g.querySelector('.ph-grid').appendChild(tile);
       }
       tile.dataset.state = it.state;
@@ -255,20 +267,27 @@
       tile.querySelector('.ph-mark').textContent = it.state === 'done' ? '✓' : it.state === 'failed' ? '!' : it.state === 'wait' ? '…' : '';
       tile.title = it.state === 'failed' ? it.error : '';
     }
-    for (const g of groupsEl.children) {
+    for (const g of [...groupsEl.children]) {
       const all = [...items.values()].filter((i) => i.event === g.dataset.event);
+      if (!all.length) { g.remove(); continue; }
       const done = all.filter((i) => i.state === 'done').length;
-      g.querySelector('.ph-count').textContent = done === all.length ? `${done} sent` : `${done} of ${all.length} sent`;
+      const ready = all.filter((i) => i.state === 'ready').length;
+      g.querySelector('.ph-count').textContent = ready === all.length ? `${ready} to send` : done === all.length ? `${done} sent` : `${done} of ${all.length} sent`;
     }
-    const all = [...items.values()];
+    const ready = [...items.values()].filter((i) => i.state === 'ready');
+    $('sendbar').hidden = !ready.length;
+    $('send').textContent = ready.length === 1 ? 'Send 1 photo' : `Send ${ready.length} photos`;
+    if (ready.some((i) => i.type.startsWith('video/'))) $('send').textContent = `Send ${ready.length}`;
+    $('pick-label').textContent = items.size ? 'Add more' : 'Choose photos & videos';
+    const all = [...items.values()].filter((i) => i.state !== 'ready');
     const left = all.filter((i) => i.state !== 'done' && i.state !== 'failed').length;
     const failed = all.filter((i) => i.state === 'failed').length;
     statusEl.classList.toggle('warn', !navigator.onLine && left > 0);
-    if (!all.length) statusEl.textContent = '';
+    if (!all.length) statusEl.textContent = ready.length ? `${ready.length} ready. Check them below, then tap Send.` : '';
     else if (left && !navigator.onLine) statusEl.textContent = `No signal right now. ${left} waiting, they'll send when you're back online.`;
     else if (left) statusEl.textContent = `Sending ${left} of ${all.length}… you can lock your phone.`;
     else statusEl.textContent = failed ? `${all.length - failed} sent. ${failed} couldn't be sent (too large or not a photo).` : `All ${all.length} sent.`;
-    $('thanks').hidden = !(all.length && !left);
+    $('thanks').hidden = !(all.length && !left && !ready.length);
   }
 
   // ── Adding files ──
@@ -277,11 +296,12 @@
     e.target.value = '';
     localStorage.setItem('ph-name', nameEl.value.trim());
     statusEl.textContent = `Getting ${files.length} ready…`;
+    $('sendbar').hidden = true;
     for (const file of files) {
       const { stamp, src } = await takenStamp(file);
       const item = {
         id: crypto.randomUUID ? crypto.randomUUID().slice(0, 12) : Math.random().toString(36).slice(2, 14),
-        name: nameEl.value.trim(),
+        name: '',
         filename: file.name,
         type: file.type || 'application/octet-stream',
         ext: (file.name.split('.').pop() || 'bin').slice(0, 5),
@@ -289,15 +309,26 @@
         stamp, src,
         event: eventEl.value === 'auto' ? eventFor(stamp) : eventEl.value,
         thumb: await thumbOf(file),
-        state: 'queued', tries: 0, progress: 0,
+        state: 'ready', tries: 0, progress: 0,
         blob: file,
       };
       items.set(item.id, item);
-      // Copy the file into storage so it survives a closed tab; if storage is full it still sends this visit.
-      save({ ...item, blob: new Blob([file], { type: item.type }) });
       render();
-      pump();
     }
+  });
+
+  // ── Send: only now do they join the upload queue ──
+  $('send').addEventListener('click', () => {
+    const name = nameEl.value.trim();
+    localStorage.setItem('ph-name', name);
+    for (const it of items.values()) {
+      if (it.state !== 'ready') continue;
+      it.name = name;
+      it.state = 'queued';
+      // Copy the file into storage so it survives a closed tab; if storage is full it still sends this visit.
+      save({ ...it, blob: new Blob([it.blob], { type: it.type }) });
+    }
+    pump();
   });
 
   // ── Uploading: two at a time, retried with growing pauses, paused while offline ──
