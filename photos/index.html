@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Share your photos — Daksha & Mukul's Wedding</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Send us the photos and videos you took at the wedding" />
+  <meta name="theme-color" content="#f4ecdd" />
+  <!-- The upload Worker's address; replaced with the workers.dev URL once deployed -->
+  <meta name="photos-api" content="https://dakmuk-photos.muk137kumar.workers.dev" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 110'%3E%3Cg fill='%23b8322a'%3E%3Crect x='18' y='98' width='84' height='10'/%3E%3Crect x='27' y='60' width='6' height='38'/%3E%3Crect x='47' y='60' width='6' height='38'/%3E%3Crect x='67' y='60' width='6' height='38'/%3E%3Crect x='87' y='60' width='6' height='38'/%3E%3Cpath d='M12 62 L108 62 L99 54 L21 54 Z'/%3E%3Cpath d='M28 54 C28 22, 92 22, 92 54 Z'/%3E%3Ccircle cx='60' cy='14' r='5'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css?v=20261223" />
+  <style>
+    [hidden] { display: none !important; }
+    .ph-intro { text-align: center; font-size: 17px; line-height: 1.5; padding: 0 28px; color: var(--ink-soft); font-style: italic; }
+    .ph-card { margin: 22px 18px 0; padding: 20px 18px; background: var(--whitewash); border: 1px solid var(--rule); border-radius: 14px; display: grid; gap: 14px; }
+    .ph-label { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); }
+    .ph-field { display: grid; gap: 6px; }
+    .ph-field input, .ph-field select {
+      font: 500 16px var(--sans); color: var(--ink); background: var(--plaster);
+      border: 1px solid rgba(74, 52, 38, 0.25); border-radius: 10px; padding: 12px 12px; width: 100%;
+    }
+    .ph-field input:focus-visible, .ph-field select:focus-visible { outline: 2px solid var(--peacock); outline-offset: 1px; }
+    .ph-pick { position: relative; width: 100%; font-size: 17px; padding: 16px; }
+    .ph-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .ph-pick:focus-within { outline: 2px solid var(--peacock); outline-offset: 3px; }
+    .ph-hint { font: 400 13px/1.45 var(--sans); color: var(--ink-soft); }
+
+    .ph-status { margin: 18px 18px 0; font: 500 14px/1.4 var(--sans); text-align: center; color: var(--ink); min-height: 20px; }
+    .ph-status.warn { color: var(--sindoor); }
+    .ph-test { margin: 12px 18px 0; padding: 8px 12px; border-radius: 8px; background: var(--mustard-wash); font: 600 12px var(--sans); text-align: center; }
+
+    .ph-closed { margin: 24px 18px 0; text-align: center; display: grid; gap: 8px; }
+    .ph-closed p { font-size: 18px; line-height: 1.5; }
+
+    .ph-groups { margin-top: 10px; }
+    .ph-group { margin: 26px 18px 0; }
+    .ph-ghead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .ph-ghead img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--whitewash), 0 0 0 4px var(--rule); }
+    .ph-ghead h2 { font-family: var(--script); color: var(--sindoor); font-size: 30px; line-height: 1; }
+    .ph-ghead .ph-count { font: 500 12px var(--sans); color: var(--ink-soft); margin-top: 3px; }
+    .ph-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; list-style: none; }
+    .ph-tile { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #e8dcc6; }
+    .ph-tile img { width: 100%; height: 100%; object-fit: cover; }
+    .ph-tile .ph-vid { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-soft); font: 600 11px var(--sans); }
+    .ph-tile .ph-vid svg { width: 26px; height: 26px; }
+    .ph-tile::after { content: ''; position: absolute; inset: 0; background: rgba(251, 247, 238, var(--veil, 0.55)); transition: background 0.3s; }
+    .ph-tile[data-state="done"]::after { --veil: 0; }
+    .ph-bar { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 4px; border-radius: 2px; background: rgba(74, 52, 38, 0.2); z-index: 1; overflow: hidden; }
+    .ph-bar i { display: block; height: 100%; width: 0; background: var(--palash-deep); transition: width 0.2s; }
+    .ph-tile[data-state="done"] .ph-bar { display: none; }
+    .ph-mark { position: absolute; right: 5px; top: 5px; z-index: 1; width: 22px; height: 22px; border-radius: 50%; display: none; place-items: center; font: 700 12px var(--sans); color: #fff; }
+    .ph-tile[data-state="done"] .ph-mark { display: grid; background: var(--peacock); }
+    .ph-tile[data-state="wait"] .ph-mark, .ph-tile[data-state="failed"] .ph-mark { display: grid; background: var(--sindoor); }
+    .ph-thanks { margin: 30px 24px 0; text-align: center; font-family: var(--script); font-size: 26px; color: var(--sindoor); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="top-logo" href="/"><img src="/assets/logo.svg" alt="dakmuk — back to the invite" width="96" height="27" /></a>
+    <header class="page-head">
+      <p class="kicker">Daksha &amp; Mukul</p>
+      <h1 class="script-title">Share your photos</h1>
+    </header>
+    <p class="ph-intro">You saw moments we didn't. Send us the photos and videos you took, and we'll keep them with ours.</p>
+
+    <p class="ph-test" id="test-flag" hidden>Test mode: uploads go to a test folder</p>
+
+    <section class="ph-closed" id="closed" hidden>
+      <p id="closed-text"></p>
+    </section>
+
+    <section class="ph-card" id="form" hidden>
+      <label class="ph-field">
+        <span class="ph-label">Your name</span>
+        <input id="name" type="text" autocomplete="name" maxlength="40" placeholder="So we know whom to thank" />
+      </label>
+      <label class="ph-field">
+        <span class="ph-label">Which event?</span>
+        <select id="event">
+          <option value="auto">Sort by when they were taken</option>
+        </select>
+      </label>
+      <label class="btn btn-fill ph-pick">
+        Choose photos &amp; videos
+        <input id="files" type="file" accept="image/*,video/*" multiple />
+      </label>
+      <p class="ph-hint">Pick as many as you like. They keep sending even if the signal drops: you can lock your phone or come back to this page later.</p>
+    </section>
+
+    <p class="ph-status" id="status" role="status" aria-live="polite"></p>
+    <div class="ph-groups" id="groups"></div>
+    <p class="ph-thanks" id="thanks" hidden>Thank you!</p>
+
+    <footer class="footer">
+      <img class="logo" src="/assets/logo-lockup.svg" alt="dakmuk — 20 · 21 Feb 2027 · Orchha" width="170" height="64" />
+    </footer>
+  </main>
+
+<script>
+(() => {
+  // ── Events, in order, with the IST wall-clock time each one starts (YYYYMMDD-HHMM) ──
+  const EVENTS = [
+    { id: 'arrival',   name: 'Arrival',   from: '20270218-0000', art: '/assets/img/chhatris.jpg' },
+    { id: 'haldi',     name: 'Haldi',     from: '20270220-1300', art: '/assets/img/ev-haldi.webp' },
+    { id: 'tilak',     name: 'Tilak',     from: '20270220-1730', art: '/assets/img/ev-tilak.jpg' },
+    { id: 'sangeet',   name: 'Sangeet',   from: '20270220-1900', art: '/assets/img/ev-sangeet.jpg' },
+    { id: 'ghadoli',   name: 'Ghadoli',   from: '20270221-0600', art: '/assets/img/ev-ghadoli.webp' },
+    { id: 'ghudchari', name: 'Ghudchari', from: '20270221-1300', art: '/assets/img/ev-ghudchari.webp' },
+    { id: 'jaimala',   name: 'Jaimala',   from: '20270221-1700', art: '/assets/img/ev-jaimala.webp' },
+    { id: 'pheras',    name: 'Pheras',    from: '20270221-1830', art: '/assets/img/ev-pheras.webp' },
+  ];
+  const PHERAS_END = '20270222-1200';
+  const OTHER = { id: 'other', name: 'More moments', art: '/assets/img/betwa-chhatris.jpg' };
+  const ALL = [...EVENTS, OTHER];
+  const byId = Object.fromEntries(ALL.map((e) => [e.id, e]));
+
+  function eventFor(stamp) {
+    if (!stamp || stamp < EVENTS[0].from || stamp >= PHERAS_END) return 'other';
+    let hit = 'other';
+    for (const e of EVENTS) if (stamp >= e.from) hit = e.id;
+    return hit;
+  }
+
+  // ── Config ──
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const API = local ? '/api' : document.querySelector('meta[name="photos-api"]').content;
+  const params = new URLSearchParams(location.search);
+  if (params.has('test')) localStorage.setItem('ph-test', params.get('test'));
+  const TEST_KEY = localStorage.getItem('ph-test') || '';
+  const headers = TEST_KEY ? { 'x-test-key': TEST_KEY } : {};
+
+  const $ = (id) => document.getElementById(id);
+  const statusEl = $('status');
+  const nameEl = $('name');
+  const eventEl = $('event');
+  nameEl.value = localStorage.getItem('ph-name') || '';
+  nameEl.addEventListener('change', () => localStorage.setItem('ph-name', nameEl.value.trim()));
+  for (const e of ALL) eventEl.add(new Option(e.name, e.id));
+
+  // ── Time taken: EXIF DateTimeOriginal for JPEGs, else the file's date, as IST wall clock ──
+  async function takenStamp(file) {
+    if (/jpe?g/i.test(file.type)) {
+      try {
+        const s = readExifDate(await file.slice(0, 256 * 1024).arrayBuffer());
+        if (s) return { stamp: s, src: 'exif' };
+      } catch (_) {}
+    }
+    if (!file.lastModified) return { stamp: '', src: 'none' };
+    const ist = new Date(file.lastModified + 330 * 60000);
+    const p = (n) => String(n).padStart(2, '0');
+    return {
+      stamp: `${ist.getUTCFullYear()}${p(ist.getUTCMonth() + 1)}${p(ist.getUTCDate())}-${p(ist.getUTCHours())}${p(ist.getUTCMinutes())}`,
+      src: 'file',
+    };
+  }
+
+  function readExifDate(buf) {
+    const v = new DataView(buf);
+    if (v.getUint16(0) !== 0xffd8) return '';
+    let o = 2;
+    while (o + 4 < v.byteLength) {
+      const marker = v.getUint16(o), len = v.getUint16(o + 2);
+      if (marker === 0xffe1 && v.getUint32(o + 4) === 0x45786966) return parseTiff(v, o + 10);
+      if ((marker & 0xff00) !== 0xff00) break;
+      o += 2 + len;
+    }
+    return '';
+  }
+  function parseTiff(v, t) {
+    const le = v.getUint16(t) === 0x4949;
+    const u16 = (p) => v.getUint16(p, le), u32 = (p) => v.getUint32(p, le);
+    const find = (ifd, tag) => {
+      const n = u16(ifd);
+      for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; if (u16(e) === tag) return e; }
+      return 0;
+    };
+    const ptr = find(t + u32(t + 4), 0x8769);
+    if (!ptr) return '';
+    const e = find(t + u32(ptr + 8), 0x9003);
+    if (!e) return '';
+    let s = '';
+    for (let i = 0; i < 19; i++) s += String.fromCharCode(v.getUint8(t + u32(e + 8) + i));
+    const m = s.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);
+    return m ? `${m[1]}${m[2]}${m[3]}-${m[4]}${m[5]}` : '';
+  }
+
+  // ── Thumbnails, kept small so the queue survives in storage after the full file is gone ──
+  async function thumbOf(file) {
+    if (!file.type.startsWith('image/')) return '';
+    try {
+      const bmp = await createImageBitmap(file, { resizeWidth: 180, resizeQuality: 'medium' });
+      const c = document.createElement('canvas');
+      c.width = bmp.width; c.height = bmp.height;
+      c.getContext('2d').drawImage(bmp, 0, 0);
+      return c.toDataURL('image/jpeg', 0.7);
+    } catch (_) { return ''; }
+  }
+
+  // ── IndexedDB queue ──
+  const dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('dakmuk-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  async function tx(mode, fn) {
+    const db = await dbp;
+    return new Promise((res, rej) => {
+      const t = db.transaction('items', mode);
+      const out = fn(t.objectStore('items'));
+      t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
+      t.onerror = () => rej(t.error);
+    });
+  }
+  const save = (item) => tx('readwrite', (s) => s.put(item)).catch(() => {});
+  const loadAll = () => tx('readonly', (s) => s.getAll()).catch(() => []);
+
+  const items = new Map(); // id -> item (with .blob while unsent)
+
+  // ── Rendering ──
+  const groupsEl = $('groups');
+  function render() {
+    const order = ALL.map((e) => e.id);
+    const list = [...items.values()].sort((a, b) => order.indexOf(a.event) - order.indexOf(b.event) || (a.stamp < b.stamp ? -1 : 1));
+    const seen = new Set();
+    for (const it of list) {
+      seen.add(it.event);
+      let g = groupsEl.querySelector(`[data-event="${it.event}"]`);
+      if (!g) {
+        const ev = byId[it.event];
+        g = document.createElement('section');
+        g.className = 'ph-group';
+        g.dataset.event = it.event;
+        g.innerHTML = `<div class="ph-ghead"><img src="${ev.art}" alt="" /><div><h2>${ev.name}</h2><p class="ph-count"></p></div></div><ul class="ph-grid"></ul>`;
+        const after = [...groupsEl.children].find((n) => order.indexOf(n.dataset.event) > order.indexOf(it.event));
+        groupsEl.insertBefore(g, after || null);
+      }
+      let tile = $('t-' + it.id);
+      if (!tile) {
+        tile = document.createElement('li');
+        tile.className = 'ph-tile';
+        tile.id = 't-' + it.id;
+        tile.innerHTML = (it.thumb ? `<img src="${it.thumb}" alt="" />`
+          : `<span class="ph-vid"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>`)
+          + '<span class="ph-bar"><i></i></span><span class="ph-mark"></span>';
+        g.querySelector('.ph-grid').appendChild(tile);
+      }
+      tile.dataset.state = it.state;
+      tile.querySelector('.ph-bar i').style.width = Math.round((it.progress || 0) * 100) + '%';
+      tile.querySelector('.ph-mark').textContent = it.state === 'done' ? '✓' : it.state === 'failed' ? '!' : it.state === 'wait' ? '…' : '';
+      tile.title = it.state === 'failed' ? it.error : '';
+    }
+    for (const g of groupsEl.children) {
+      const all = [...items.values()].filter((i) => i.event === g.dataset.event);
+      const done = all.filter((i) => i.state === 'done').length;
+      g.querySelector('.ph-count').textContent = done === all.length ? `${done} sent` : `${done} of ${all.length} sent`;
+    }
+    const all = [...items.values()];
+    const left = all.filter((i) => i.state !== 'done' && i.state !== 'failed').length;
+    const failed = all.filter((i) => i.state === 'failed').length;
+    statusEl.classList.toggle('warn', !navigator.onLine && left > 0);
+    if (!all.length) statusEl.textContent = '';
+    else if (left && !navigator.onLine) statusEl.textContent = `No signal right now. ${left} waiting, they'll send when you're back online.`;
+    else if (left) statusEl.textContent = `Sending ${left} of ${all.length}… you can lock your phone.`;
+    else statusEl.textContent = failed ? `${all.length - failed} sent. ${failed} couldn't be sent (too large or not a photo).` : `All ${all.length} sent.`;
+    $('thanks').hidden = !(all.length && !left);
+  }
+
+  // ── Adding files ──
+  $('files').addEventListener('change', async (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    localStorage.setItem('ph-name', nameEl.value.trim());
+    statusEl.textContent = `Getting ${files.length} ready…`;
+    for (const file of files) {
+      const { stamp, src } = await takenStamp(file);
+      const item = {
+        id: crypto.randomUUID ? crypto.randomUUID().slice(0, 12) : Math.random().toString(36).slice(2, 14),
+        name: nameEl.value.trim(),
+        filename: file.name,
+        type: file.type || 'application/octet-stream',
+        ext: (file.name.split('.').pop() || 'bin').slice(0, 5),
+        size: file.size,
+        stamp, src,
+        event: eventEl.value === 'auto' ? eventFor(stamp) : eventEl.value,
+        thumb: await thumbOf(file),
+        state: 'queued', tries: 0, progress: 0,
+        blob: file,
+      };
+      items.set(item.id, item);
+      // Copy the file into storage so it survives a closed tab; if storage is full it still sends this visit.
+      save({ ...item, blob: new Blob([file], { type: item.type }) });
+      render();
+      pump();
+    }
+  });
+
+  // ── Uploading: two at a time, retried with growing pauses, paused while offline ──
+  const MAX_SIMULT = 2;
+  let active = 0;
+  function pump() {
+    if (!navigator.onLine) return render();
+    for (const it of items.values()) {
+      if (active >= MAX_SIMULT) break;
+      if (it.state === 'queued' && it.blob) send(it);
+    }
+    render();
+  }
+
+  function send(it) {
+    active++;
+    it.state = 'sending';
+    const q = new URLSearchParams({ id: it.id, name: it.name, event: it.event, ext: it.ext, taken: it.stamp, filename: it.filename, src: it.src });
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', `${API}/upload?${q}`);
+    xhr.setRequestHeader('content-type', it.type);
+    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) { it.progress = e.loaded / e.total; render(); } };
+    xhr.onload = () => {
+      active--;
+      if (xhr.status === 200) {
+        it.state = 'done'; it.progress = 1; it.blob = null;
+        const { blob, ...rest } = it;
+        save(rest);
+      } else if (xhr.status === 413 || xhr.status === 400) {
+        it.state = 'failed'; it.error = xhr.status === 413 ? 'Too large (over 95 MB)' : 'Not accepted';
+        const { blob, ...rest } = it;
+        save(rest);
+      } else if (xhr.status === 507) {
+        it.state = 'failed'; it.error = 'Our album is full';
+        const { blob, ...rest } = it;
+        save(rest);
+        showClosed({ full: true });
+      } else if (xhr.status === 403) {
+        it.state = 'queued'; showClosed();
+      } else retry(it);
+      pump();
+    };
+    xhr.onerror = xhr.ontimeout = () => { active--; retry(it); pump(); };
+    xhr.timeout = 10 * 60 * 1000;
+    xhr.send(it.blob);
+  }
+
+  function retry(it) {
+    it.tries++;
+    it.state = 'wait';
+    it.progress = 0;
+    const delay = Math.min(60000, 2000 * 2 ** Math.min(it.tries, 5));
+    setTimeout(() => { if (it.state === 'wait') { it.state = 'queued'; pump(); } }, delay);
+  }
+
+  window.addEventListener('online', () => { for (const it of items.values()) if (it.state === 'wait') it.state = 'queued'; pump(); });
+  window.addEventListener('offline', render);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pump(); });
+
+  // ── Open or closed ──
+  function showClosed(info) {
+    $('form').hidden = true;
+    $('closed').hidden = false;
+    const now = Date.now();
+    const opens = Date.parse(info?.opensAt || '2027-02-19T12:00:00+05:30');
+    $('closed-text').textContent = info?.full
+      ? "Our album is full! Thank you so much. If you have more, please send them to us on WhatsApp."
+      : now < opens
+      ? 'This page opens on 19 February, the day before the Haldi. Come back then and send us everything!'
+      : "Uploads are closed now. Thank you to everyone who sent us their photos!";
+  }
+
+  (async () => {
+    // Bring back anything from an earlier visit
+    for (const it of await loadAll()) {
+      if (it.state === 'sending' || it.state === 'wait') it.state = 'queued';
+      items.set(it.id, it);
+    }
+    render();
+    let info = null;
+    try { info = await (await fetch(`${API}/status`, { headers })).json(); } catch (_) {}
+    if (info && (!info.open || info.full)) return showClosed(info);
+    $('test-flag').hidden = !(info && info.testing);
+    $('form').hidden = false;
+    pump();
+  })();
+})();
+</script>
+</body>
+</html>

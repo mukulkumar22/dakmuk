@@ -1,0 +1,3 @@
+.local-uploads/
+node_modules/
+.wrangler/

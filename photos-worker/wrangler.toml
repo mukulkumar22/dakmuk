@@ -1,0 +1,14 @@
+name = "dakmuk-photos"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Files are stored in Backblaze B2 (10 GB free, no card). Set these secrets once:
+#   npx wrangler secret put B2_KEY_ID
+#   npx wrangler secret put B2_APP_KEY
+#   npx wrangler secret put TEST_KEY        (the word for ?test= on your phones)
+
+[vars]
+ALLOWED_ORIGINS = "https://dakmuk.in,https://www.dakmuk.in"
+# Uploads open the day before the Haldi and close three days after the pheras (IST)
+OPEN_FROM = "2027-02-19T12:00:00+05:30"
+OPEN_UNTIL = "2027-02-24T23:59:00+05:30"
