@@ -5,7 +5,7 @@
 - **Open window:** `OPEN_FROM` / `OPEN_UNTIL` in `wrangler.toml` (19–24 Feb 2027 IST). Outside it, the page says "opens on 19 February".
 - **Testing before then:** open `/photos/?test=YOUR_KEY` once on a phone. That phone can upload any time, into `test/…` in the bucket.
 - **Limit:** 95 MB per file (the Workers free plan caps request bodies at 100 MB).
-- **Live at:** https://dakmuk-photos.muk137kumar.workers.dev
+- **Live at:** https://dakmuk-photos.dakmuk.workers.dev
 
 ## Try it locally
 
